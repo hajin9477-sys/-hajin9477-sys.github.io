@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>점수 시뮬레이터 — 아날로그 미연시</title>
+<style>
+:root{--bg:#fff;--bg2:#f5f4f0;--text:#1a1a18;--text2:#6b6a65;--text3:#9c9a94;--bd:rgba(0,0,0,0.12);--bd2:rgba(0,0,0,0.22);--r:8px;--rl:12px;}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#252523;--text:#e8e6e0;--text2:#9c9a94;--text3:#6b6a65;--bd:rgba(255,255,255,0.1);--bd2:rgba(255,255,255,0.2);}}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);padding:24px;max-width:900px;margin:0 auto;}
+h1{font-size:20px;font-weight:500;margin-bottom:4px;}
+.sub{font-size:13px;color:var(--text2);margin-bottom:20px;}
+.sec{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;}
+hr{border:none;border-top:.5px solid var(--bd);margin:16px 0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.cg{background:var(--bg2);border-radius:var(--r);padding:12px 14px;}
+.cl{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:8px;}
+select{width:100%;font-size:12px;padding:5px 8px;border-radius:var(--r);border:.5px solid var(--bd2);background:var(--bg);color:var(--text);}
+.rr{display:flex;gap:5px;flex-wrap:wrap;}
+.rb{font-size:11px;padding:4px 10px;border-radius:99px;border:.5px solid var(--bd2);background:var(--bg);color:var(--text2);cursor:pointer;}
+.rb.on{background:var(--text);color:var(--bg);border-color:var(--text);}
+.rp{border-radius:var(--rl);border:.5px solid var(--bd);overflow:hidden;margin-bottom:14px;}
+.rh{padding:10px 14px;background:var(--bg2);border-bottom:.5px solid var(--bd);display:flex;justify-content:space-between;align-items:center;}
+.rb2{padding:12px 14px;}
+.sr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:.5px solid var(--bd);font-size:12px;}
+.sr:last-child{border-bottom:none;}
+.ss{color:var(--text2);}
+.sv{font-weight:500;}
+.bw{margin:12px 0 10px;}
+.bb{height:10px;border-radius:99px;background:var(--bd);}
+.bf{height:100%;border-radius:99px;transition:width .35s,background .35s;}
+.bl{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:3px;}
+.eb{display:inline-flex;padding:7px 14px;border-radius:var(--r);font-size:13px;font-weight:500;border:.5px solid;margin-top:2px;}
+.sg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.sc{border-radius:var(--r);border:.5px solid;overflow:hidden;cursor:pointer;}
+.sc:hover{opacity:.8;}
+.sh{padding:6px 8px;font-size:11px;font-weight:500;text-align:center;border-bottom:.5px solid var(--bd);}
+.srow{padding:4px 8px;font-size:10px;display:flex;justify-content:space-between;color:var(--text2);border-bottom:.5px solid var(--bd);}
+.srow:last-child{border-bottom:none;}
+.pos{color:#185FA5;}.neg{color:#E24B4A;}.neu{color:var(--text3);}
+.ts{font-size:22px;font-weight:500;}
+.rt{font-size:12px;font-weight:500;}
+@media(prefers-color-scheme:dark){.pos{color:#85B7EB}.neg{color:#F09595}}
+</style>
+</head>
+<body>
+<h1>점수 시뮬레이터</h1>
+<div class="sub">아날로그 미연시 확정판 — E8 손절 기준 +10 이하</div>
+
+<div class="sec">조건 설정</div>
+<div class="g2">
+  <div class="cg">
+    <div class="cl">공략 캐릭터</div>
+    <select id="SEL_CHAR" onchange="calc()">
+      <option value="wj">강우진</option>
+      <option value="jh">서지호</option>
+      <option value="sw">유승우</option>
+      <option value="jhr">이준혁</option>
+      <option value="sj">최성준</option>
+    </select>
+  </div>
+  <div class="cg">
+    <div class="cl">장소 선택</div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:3px;">3월</div>
+    <select id="SEL_LOC3" onchange="calc()" style="margin-bottom:6px;">
+      <option value="M">M동 강의실</option><option value="C">C동 강의실</option>
+      <option value="F">F동 도서관</option><option value="G">G동 학생회관</option><option value="R">운동장</option>
+    </select>
+    <div style="font-size:10px;color:var(--text3);margin-top:4px;margin-bottom:3px;">4월</div>
+    <select id="SEL_LOC4" onchange="calc()">
+      <option value="M">M동 강의실</option><option value="C">C동 강의실</option>
+      <option value="F">F동 도서관</option><option value="G">G동 학생회관</option><option value="R">운동장</option>
+    </select>
+  </div>
+  <div class="cg">
+    <div class="cl">부스 이벤트</div>
+    <div class="rr" style="margin-bottom:8px;" id="GRP_BOOTH">
+      <div class="rb on" onclick="setOpt('booth','roulette',this,'GRP_BOOTH')">롤렛</div>
+      <div class="rb" onclick="setOpt('booth','caricature',this,'GRP_BOOTH')">캐리커처</div>
+    </div>
+    <div id="SHOW_ROUL">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px;">당첨 아이템</div>
+      <div class="rr" id="GRP_RITEM">
+        <div class="rb on" onclick="setOpt('ritem','face',this,'GRP_RITEM')">전동면도기</div>
+        <div class="rb" onclick="setOpt('ritem','head',this,'GRP_RITEM')">무선헤드셋</div>
+        <div class="rb" onclick="setOpt('ritem','pra',this,'GRP_RITEM')">프라모델</div>
+        <div class="rb" onclick="setOpt('ritem','pen',this,'GRP_RITEM')">만년필</div>
+        <div class="rb" onclick="setOpt('ritem','bag',this,'GRP_RITEM')">더플백</div>
+        <div class="rb" onclick="setOpt('ritem','kkwang',this,'GRP_RITEM')">꽝</div>
+      </div>
+    </div>
+    <div id="SHOW_CARI" style="display:none;">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:4px;">일치 개수</div>
+      <div class="rr" id="GRP_CMATCH">
+        <div class="rb on" onclick="setOpt('cmatch','4',this,'GRP_CMATCH')">4개</div>
+        <div class="rb" onclick="setOpt('cmatch','3',this,'GRP_CMATCH')">3개</div>
+        <div class="rb" onclick="setOpt('cmatch','2',this,'GRP_CMATCH')">2개</div>
+        <div class="rb" onclick="setOpt('cmatch','1',this,'GRP_CMATCH')">1개</div>
+        <div class="rb" onclick="setOpt('cmatch','0',this,'GRP_CMATCH')">0개</div>
+      </div>
+    </div>
+  </div>
+  <div class="cg">
+    <div class="cl">상점 아이템 (최대 2개)</div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:3px;">아이템 1</div>
+    <div class="rr" style="margin-bottom:8px;" id="GRP_ITEM1">
+      <div class="rb on" onclick="setOpt('item1','none',this,'GRP_ITEM1')">없음</div>
+      <div class="rb" onclick="setOpt('item1','maka',this,'GRP_ITEM1')">마카</div>
+      <div class="rb" onclick="setOpt('item1','sharp',this,'GRP_ITEM1')">샤프</div>
+      <div class="rb" onclick="setOpt('item1','foam',this,'GRP_ITEM1')">폼보드</div>
+      <div class="rb" onclick="setOpt('item1','hangover',this,'GRP_ITEM1')">숙취해소제</div>
+      <div class="rb" onclick="setOpt('item1','usb',this,'GRP_ITEM1')">USB</div>
+      <div class="rb" onclick="setOpt('item1','protein',this,'GRP_ITEM1')">프로틴바</div>
+      <div class="rb" onclick="setOpt('item1','icecoffee',this,'GRP_ITEM1')">아아</div>
+      <div class="rb" onclick="setOpt('item1','matcha',this,'GRP_ITEM1')">말차라떼</div>
+      <div class="rb" onclick="setOpt('item1','mango',this,'GRP_ITEM1')">망고프라푸</div>
+    </div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:3px;">아이템 2</div>
+    <div class="rr" id="GRP_ITEM2">
+      <div class="rb on" onclick="setOpt('item2','none',this,'GRP_ITEM2')">없음</div>
+      <div class="rb" onclick="setOpt('item2','maka',this,'GRP_ITEM2')">마카</div>
+      <div class="rb" onclick="setOpt('item2','sharp',this,'GRP_ITEM2')">샤프</div>
+      <div class="rb" onclick="setOpt('item2','foam',this,'GRP_ITEM2')">폼보드</div>
+      <div class="rb" onclick="setOpt('item2','hangover',this,'GRP_ITEM2')">숙취해소제</div>
+      <div class="rb" onclick="setOpt('item2','usb',this,'GRP_ITEM2')">USB</div>
+      <div class="rb" onclick="setOpt('item2','protein',this,'GRP_ITEM2')">프로틴바</div>
+      <div class="rb" onclick="setOpt('item2','icecoffee',this,'GRP_ITEM2')">아아</div>
+      <div class="rb" onclick="setOpt('item2','matcha',this,'GRP_ITEM2')">말차라떼</div>
+      <div class="rb" onclick="setOpt('item2','mango',this,'GRP_ITEM2')">망고프라푸</div>
+    </div>
+  </div>
+</div>
+<div class="cg" style="margin-bottom:14px;">
+  <div class="cl">고백 여부</div>
+  <div class="rr" id="GRP_CONFESS">
+    <div class="rb on" onclick="setOpt('confess','yes',this,'GRP_CONFESS')">고백한다</div>
+    <div class="rb" onclick="setOpt('confess','no',this,'GRP_CONFESS')">안 한다</div>
+  </div>
+</div>
+
+<hr>
+<div class="sec">결과</div>
+<div class="rp">
+  <div class="rh"><div class="rt" id="OUT_NAME">강우진 루트</div><div class="ts pos" id="OUT_TOTAL">—</div></div>
+  <div class="rb2">
+    <div class="sr"><span class="ss">3월 장소</span><span class="sv" id="OUT_L3">—</span></div>
+    <div class="sr"><span class="ss">4월 장소</span><span class="sv" id="OUT_L4">—</span></div>
+    <div class="sr"><span class="ss">부스 이벤트</span><span class="sv" id="OUT_BOOTH">—</span></div>
+    <div class="sr"><span class="ss">아이템 1</span><span class="sv" id="OUT_I1">없음 (0점)</span></div>
+    <div class="sr"><span class="ss">아이템 2</span><span class="sv" id="OUT_I2">없음 (0점)</span></div>
+    <div class="bw">
+      <div class="bb"><div class="bf" id="OUT_BAR" style="width:33%;background:#888780"></div></div>
+      <div class="bl"><span>-40(E8)</span><span>+10</span><span>+19</span><span>+26</span><span>+36</span><span>+56</span><span>+80(E1)</span></div>
+    </div>
+    <div id="OUT_BADGE"></div>
+  </div>
+</div>
+
+<hr>
+<div class="sec">캐릭터별 최고 / 최저</div>
+<div class="sg" id="OUT_CARDS"></div>
+
+<script>
+// =============================================
+// 상태
+// =============================================
+var ST = {
+  char: 'wj',
+  loc3: 'M',
+  loc4: 'M',
+  booth: 'roulette',
+  ritem: 'face',
+  cmatch: '4',
+  item1: 'none',
+  item2: 'none',
+  confess: 'yes'
+};
+
+// =============================================
+// 3월 장소 점수
+// =============================================
+var DATA_L3 = {
+  wj:  { M:15, C:15, F:10, G:25, R:10 },
+  jh:  { M:25, C:5,  F:20, G:15, R:5  },
+  sw:  { M:5,  C:25, F:5,  G:10, R:15 },
+  jhr: { M:10, C:10, F:25, G:20, R:20 },
+  sj:  { M:20, C:20, F:15, G:5,  R:25 }
+};
+
+// =============================================
+// 4월 장소 점수
+// =============================================
+var DATA_L4 = {
+  wj:  { M:15, C:20, F:5,  G:25, R:10 },
+  jh:  { M:25, C:15, F:10, G:20, R:5  },
+  sw:  { M:10, C:25, F:15, G:5,  R:20 },
+  jhr: { M:20, C:5,  F:25, G:10, R:15 },
+  sj:  { M:5,  C:10, F:20, G:15, R:25 }
+};
+
+// =============================================
+// 롤렛 점수
+// =============================================
+var DATA_RO = {
+  wj:  { face:25,  head:20,  pra:-15, pen:5,  bag:15,  kkwang:0   },
+  jh:  { face:5,   head:25,  pra:20,  pen:5,  bag:-15, kkwang:0   },
+  sw:  { face:15,  head:10,  pra:25,  pen:0,  bag:20,  kkwang:-15 },
+  jhr: { face:20,  head:10,  pra:-15, pen:25, bag:0,   kkwang:0   },
+  sj:  { face:20,  head:15,  pra:10,  pen:5,  bag:25,  kkwang:0   }
+};
+
+// =============================================
+// 캐리커처 점수
+// =============================================
+var DATA_CA = {
+  wj:  { '4':25, '3':15, '2':5,  '1':0,  '0':0   },
+  jh:  { '4':25, '3':15, '2':0,  '1':-5, '0':-15 },
+  sw:  { '4':25, '3':15, '2':5,  '1':5,  '0':-15 },
+  jhr: { '4':25, '3':15, '2':5,  '1':-5, '0':-10 },
+  sj:  { '4':25, '3':15, '2':5,  '1':15, '0':25  }
+};
+
+// =============================================
+// 상점 아이템 점수 — 캐릭터별 정확한 수치
+// 우진: 숙취해소제+15, 아아+15, 폼보드-5, 나머지0
+// 지호: 마카+15, 망고+15, 아아-5, 나머지0
+// 승우: 샤프+15, USB+15, 나머지0
+// 준혁: 말차라떼+15, 나머지전부-5
+// 성준: 폼보드+15, 프로틴바+15, 나머지0
+// =============================================
+var DATA_SH = {
+  wj: {
+    none: 0, maka: 0, sharp: 0, foam: -5,
+    hangover: 15, usb: 0, protein: 0,
+    icecoffee: 15, matcha: 0, mango: 0
+  },
+  jh: {
+    none: 0, maka: 15, sharp: 0, foam: 0,
+    hangover: 0, usb: 0, protein: 0,
+    icecoffee: -5, matcha: 0, mango: 15
+  },
+  sw: {
+    none: 0, maka: 0, sharp: 15, foam: 0,
+    hangover: 0, usb: 15, protein: 0,
+    icecoffee: 0, matcha: 0, mango: 0
+  },
+  jhr: {
+    none: 0, maka: -5, sharp: -5, foam: -5,
+    hangover: -5, usb: -5, protein: -5,
+    icecoffee: -5, matcha: 15, mango: -5
+  },
+  sj: {
+    none: 0, maka: 0, sharp: 0, foam: 15,
+    hangover: 0, usb: 0, protein: 15,
+    icecoffee: 0, matcha: 0, mango: 0
+  }
+};
+
+// =============================================
+// 표시용 이름
+// =============================================
+var NAME_CHAR = { wj:'강우진', jh:'서지호', sw:'유승우', jhr:'이준혁', sj:'최성준' };
+var NAME_LOC  = { M:'M동 강의실', C:'C동 강의실', F:'F동 도서관', G:'G동 학생회관', R:'운동장' };
+var NAME_ROUL = { face:'전동면도기', head:'무선헤드셋', pra:'프라모델', pen:'만년필', bag:'더플백', kkwang:'꽝' };
+var NAME_ITEM = { none:'없음', maka:'마카', sharp:'제도샤프', foam:'폼보드', hangover:'숙취해소제', usb:'USB', protein:'프로틴바', icecoffee:'아아', matcha:'말차라떼', mango:'망고프라푸치노' };
+
+var BG = { wj:'#E6F1FB', jh:'#FBEAF0', sw:'#FAEEDA', jhr:'#EEEDFE', sj:'#EAF3DE' };
+var FG = { wj:'#042C53', jh:'#4B1528', sw:'#412402', jhr:'#26215C', sj:'#173404' };
+var BD = { wj:'#B5D4F4', jh:'#F4C0D1', sw:'#FAC775', jhr:'#CECBF6', sj:'#C0DD97' };
+
+// =============================================
+// 엔딩 판정
+// =============================================
+function getEnding(score, confess) {
+  if (score >= 56) return confess === 'yes' ? { l:'E1 연애 완전 성공', c:'#EF9F27' } : { l:'E3 고백 못 함', c:'#D4537E' };
+  if (score >= 37) return confess === 'yes' ? { l:'E2 고백 성공',      c:'#D4537E' } : { l:'E3 고백 못 함', c:'#D4537E' };
+  if (score >= 27) return { l:'E4 썸에서 끝',     c:'#378ADD' };
+  if (score >= 20) return { l:'E5 친구',           c:'#639922' };
+  if (score >= 11) return confess === 'yes' ? { l:'E7 고백하고 차임', c:'#888780' } : { l:'E6 대면대면', c:'#888780' };
+  return { l:'E8 손절', c:'#E24B4A' };
+}
+
+function fmtScore(v, label) {
+  return label + ' (' + (v >= 0 ? '+' : '') + v + '점)';
+}
+
+// =============================================
+// 계산
+// =============================================
+function calc() {
+  var c = document.getElementById('SEL_CHAR').value;
+  ST.char = c;
+  ST.loc3 = document.getElementById('SEL_LOC3').value;
+  ST.loc4 = document.getElementById('SEL_LOC4').value;
+
+  var s3  = DATA_L3[c][ST.loc3];
+  var s4  = DATA_L4[c][ST.loc4];
+  var sb  = ST.booth === 'roulette' ? DATA_RO[c][ST.ritem] : DATA_CA[c][ST.cmatch];
+  var si1 = DATA_SH[c][ST.item1];
+  var si2 = DATA_SH[c][ST.item2];
+  var total = s3 + s4 + sb + si1 + si2;
+
+  document.getElementById('OUT_NAME').textContent = NAME_CHAR[c] + ' 루트';
+  var tel = document.getElementById('OUT_TOTAL');
+  tel.textContent = (total >= 0 ? '+' : '') + total + '점';
+  tel.className = 'ts ' + (total > 0 ? 'pos' : total < 0 ? 'neg' : 'neu');
+
+  document.getElementById('OUT_L3').textContent    = fmtScore(s3, NAME_LOC[ST.loc3]);
+  document.getElementById('OUT_L4').textContent    = fmtScore(s4, NAME_LOC[ST.loc4]);
+  var bl = ST.booth === 'roulette' ? '롤렛 — ' + NAME_ROUL[ST.ritem] : '캐리커처 — ' + ST.cmatch + '개 일치';
+  document.getElementById('OUT_BOOTH').textContent = fmtScore(sb, bl);
+  document.getElementById('OUT_I1').textContent    = ST.item1 === 'none' ? '없음 (0점)' : fmtScore(si1, NAME_ITEM[ST.item1]);
+  document.getElementById('OUT_I2').textContent    = ST.item2 === 'none' ? '없음 (0점)' : fmtScore(si2, NAME_ITEM[ST.item2]);
+
+  var pct = Math.max(0, Math.min(100, ((total + 40) / 120) * 100));
+  var bar = document.getElementById('OUT_BAR');
+  bar.style.width = pct + '%';
+  var e = getEnding(total, ST.confess);
+  bar.style.background = e.c;
+  document.getElementById('OUT_BADGE').innerHTML =
+    '<div class="eb" style="background:' + e.c + '22;border-color:' + e.c + ';color:' + e.c + '">예상 엔딩 → ' + e.l + '</div>';
+
+  renderCards();
+}
+
+// =============================================
+// 캐릭터 카드
+// =============================================
+function renderCards() {
+  var chars = ['wj', 'jh', 'sw', 'jhr', 'sj'];
+  var html = '';
+  for (var k = 0; k < chars.length; k++) {
+    var c = chars[k];
+    var l3v = Object.values(DATA_L3[c]);
+    var l4v = Object.values(DATA_L4[c]);
+    var rov = Object.values(DATA_RO[c]);
+    var cav = Object.values(DATA_CA[c]);
+    var shv = Object.values(DATA_SH[c]).slice().sort(function(a,b){ return b - a; });
+    var best  = Math.max.apply(null, l3v) + Math.max.apply(null, l4v) + Math.max.apply(null, rov.concat(cav)) + shv[0] + shv[1];
+    var worst = Math.min.apply(null, l3v) + Math.min.apply(null, l4v) + Math.min.apply(null, rov.concat(cav)) + shv[shv.length-1] + shv[shv.length-2];
+    var be = getEnding(best, 'yes');
+    var we = getEnding(worst, 'no');
+    html += '<div class="sc" style="border-color:' + BD[c] + '" onclick="loadChar(\'' + c + '\')">'
+      + '<div class="sh" style="background:' + BG[c] + ';color:' + FG[c] + '">' + NAME_CHAR[c] + '</div>'
+      + '<div class="srow"><span>최고</span><span class="pos">+' + best + '</span></div>'
+      + '<div class="srow"><span>최저</span><span class="neg">' + worst + '</span></div>'
+      + '<div class="srow" style="font-size:9px"><span>베스트</span><span style="color:' + be.c + '">' + be.l + '</span></div>'
+      + '<div class="srow" style="font-size:9px"><span>워스트</span><span style="color:' + we.c + '">' + we.l + '</span></div>'
+      + '</div>';
+  }
+  document.getElementById('OUT_CARDS').innerHTML = html;
+}
+
+function loadChar(c) {
+  document.getElementById('SEL_CHAR').value = c;
+  calc();
+}
+
+function setOpt(key, val, el, grpId) {
+  ST[key] = val;
+  document.getElementById(grpId).querySelectorAll('.rb').forEach(function(b) { b.classList.remove('on'); });
+  el.classList.add('on');
+  if (key === 'booth') {
+    document.getElementById('SHOW_ROUL').style.display = val === 'roulette' ? 'block' : 'none';
+    document.getElementById('SHOW_CARI').style.display = val === 'caricature' ? 'block' : 'none';
+  }
+  calc();
+}
+
+calc();
+</script>
+</body>
+</html>
